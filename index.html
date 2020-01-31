@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>boss tool</title>
+    <title>魔域boss刷新提示工具</title>
     <style>
         body {
             margin: 0;
@@ -18,7 +18,7 @@
         }
 
         .main div {
-            border: 1px slateblue solid;
+            border: 1px gainsboro solid;
             height: 50px;
             line-height: 50px;
         }
@@ -29,7 +29,35 @@
         }
         #record div{
             margin-top: 5px;
-            border: 1px sandybrown solid;
+            border: 1px ghostwhite solid;
+        }
+        #already_flush{
+            position: fixed;
+            top: 100px;
+            right: 50px;
+            z-index: 10;
+            border: 3px royalblue solid;
+            border-radius: 5px;
+            background-color: gainsboro;
+            width: 280px;
+            height: 250px;
+            overflow-y: auto;
+        }
+        .main #close{
+            margin: 0;
+            padding: 0;
+            background-color: cornsilk;
+            position: fixed;
+            top: 25px;
+            right: 85px;
+            width: 60px;
+            height: 40px;
+            line-height: 40px;
+        }
+        #already_flush_record div{
+            height: 30px;
+            line-height: 30px;
+            border: 1px bisque solid;
         }
     </style>
     <script src="./jquery-2.1.3.min.js"></script>
@@ -113,7 +141,7 @@
         </select>
         -
         <select id="boss_quality">
-            <option value="30">良品</option>
+            <option value="1">良品</option>
             <option value="40">上品</option>
             <option value="60">精品</option>
         </select>
@@ -121,6 +149,13 @@
     </div>
     <div id="record">
 
+    </div>
+    <div id="close" onclick="closeBtn(this)" data-status="0">关闭</div>
+    <div id="already_flush">
+        <div><b>已刷新纪录</b></div>
+        <div id="already_flush_record">
+
+        </div>
     </div>
 </div>
 </body>
@@ -168,9 +203,34 @@
                 $(b).parent().css({border:'1px red solid'});
                 var message = $(b).parent().find('am').html();
                 alert('BOSS刷新了：'+message);
+                reflushed(message);
+                $(b).parent().remove();
             }
         });
 
+    }
+
+    //已刷新
+    function reflushed(message) {
+        var htm = `<div>${message}</div>`;
+        var ahtml = $('#already_flush_record').html();
+        $('#already_flush_record').html('');
+        $('#already_flush_record').html(htm+ahtml);
+    }
+
+    //关闭
+    function closeBtn(obj) {
+        var attr = $(obj).attr('data-status');
+        console.log(attr)
+        if(attr == 0){
+            $(obj).attr('data-status', 1);
+            $('#already_flush').hide();
+            $(obj).html('显示');
+        }else{
+            $(obj).attr('data-status', 0);
+            $('#already_flush').show();
+            $(obj).html('关闭');
+        }
     }
 </script>
 </html>
