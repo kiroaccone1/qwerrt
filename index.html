@@ -188,7 +188,7 @@
         //加上boss刷新时间
         var add_res_time = DateTools.dateAddSecendsNumTime(time, quality_val*60);
         var time_htm = `<span>${add_res_time}</span>`;
-        var htm = `<div>${str} | ${time}  -  <span style="color: green">${time_htm}</span></div>`;
+        var htm = `<div>${str} | ${time}  -  <b style="color: green">${time_htm}</b></div>`;
         var record_htm = $('#record').html();
         $('#record').html('');//清空
         $('#record').append(htm+record_htm);
