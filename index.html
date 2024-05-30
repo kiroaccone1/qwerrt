@@ -141,7 +141,7 @@
         </select>
         -
         <select id="boss_quality">
-            <option value="1">良品</option>
+            <option value="30">良品</option>
             <option value="40">上品</option>
             <option value="60">精品</option>
         </select>
@@ -188,7 +188,7 @@
         //加上boss刷新时间
         var add_res_time = DateTools.dateAddSecendsNumTime(time, quality_val*60);
         var time_htm = `<span>${add_res_time}</span>`;
-        var htm = `<div>${str} | ${time}-${time_htm}</div>`;
+        var htm = `<div>${str} | ${time}  -  <span style="color: green">${time_htm}</span></div>`;
         var record_htm = $('#record').html();
         $('#record').html('');//清空
         $('#record').append(htm+record_htm);
