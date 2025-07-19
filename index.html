@@ -1,166 +1,644 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>魔域boss刷新提示工具</title>
     <style>
+        /* CSS变量定义 - 现代化设计系统 */
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #f5f7fa;
+            --success-color: #7ed321;
+            --warning-color: #f5a623;
+            --danger-color: #d0021b;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --text-light: #999999;
+            --border-color: #e1e5e9;
+            --border-radius: 8px;
+            --box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            --box-shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.15);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
-            padding: 0;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
         }
 
         .main {
-            width: 98%;
+            max-width: 1200px;
             margin: 0 auto;
-            border: 1px black solid;
-            text-align: center;
-            min-height: 700px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
         }
 
-        .main div {
-            border: 1px gainsboro solid;
-            height: 50px;
-            line-height: 50px;
+        /* 头部区域 */
+        .header {
+            background: var(--primary-color);
+            color: white;
+            padding: 20px;
+            text-align: center;
         }
-        #record{
-            text-align: left;
-            min-height: 350px;
-            overflow-y: auto;
-        }
-        #record div{
-            margin-top: 5px;
-            border: 1px ghostwhite solid;
-        }
-        #already_flush{
-            position: fixed;
-            top: 100px;
-            right: 50px;
-            z-index: 10;
-            border: 3px royalblue solid;
-            border-radius: 5px;
-            background-color: gainsboro;
-            width: 280px;
-            height: 250px;
-            overflow-y: auto;
-        }
-        .main #close{
+
+        .header h1 {
             margin: 0;
-            padding: 0;
-            background-color: cornsilk;
-            position: fixed;
-            top: 25px;
-            right: 85px;
-            width: 60px;
-            height: 40px;
-            line-height: 40px;
+            font-size: 24px;
+            font-weight: 600;
         }
-        #already_flush_record div{
-            height: 30px;
-            line-height: 30px;
-            border: 1px bisque solid;
+
+        /* 控制面板 */
+        .control-panel {
+            padding: 24px;
+            background: var(--secondary-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .control-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+            flex-wrap: nowrap;
+        }
+
+        .control-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .control-label {
+            font-weight: 500;
+            color: var(--text-primary);
+            min-width: 60px;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 现代化输入框样式 */
+        input[type="text"],
+        select {
+            padding: 10px 12px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 14px;
+            transition: var(--transition);
+            background: white;
+            min-width: 200px;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+
+        /* 现代化按钮样式 */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #357abd;
+            transform: translateY(-1px);
+            box-shadow: var(--box-shadow-hover);
+        }
+
+        .btn-secondary {
+            background: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+
+        /* 记录区域 */
+        .records-section {
+            padding: 24px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        #record {
+            min-height: 400px;
+            background: var(--secondary-color);
+            border-radius: var(--border-radius);
+            padding: 16px;
+        }
+
+        /* 表格样式 */
+        .boss-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+            margin-top: 16px;
+        }
+
+        .boss-table thead {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .boss-table th {
+            padding: 16px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            border: none;
+        }
+
+        .boss-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .boss-table tbody tr {
+            transition: var(--transition);
+        }
+
+        .boss-table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .boss-table tbody tr:nth-child(odd) {
+            background-color: white;
+        }
+
+        .boss-table tbody tr:hover {
+            background-color: #e3f2fd !important;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .boss-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-waiting {
+            color: var(--warning-color);
+            font-weight: 500;
+        }
+
+        .status-revived {
+            color: var(--success-color);
+            font-weight: 500;
+        }
+
+        .revive-time {
+            color: var(--success-color);
+            font-weight: 600;
+        }
+
+        .death-time {
+            color: var(--text-secondary);
+        }
+
+        /* 3分钟内即将复活的BOSS高亮样式 */
+        .boss-table tbody tr.highlight-soon {
+            background-color: #fff3cd !important;
+            border: 2px solid #ffc107 !important;
+            box-shadow: 0 0 10px rgba(255, 193, 7, 0.3) !important;
+        }
+
+        .boss-table tbody tr.highlight-soon:hover {
+            background-color: #fff3cd !important;
+        }
+
+        /* 确保高亮样式优先级最高 */
+        .boss-table tbody tr.highlight-soon td {
+            background-color: #fff3cd !important;
+        }
+
+        /* 空状态样式 */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-light);
+            font-style: italic;
+        }
+
+        /* 已刷新记录弹窗 */
+        #already_flush {
+            position: fixed;
+            top: 200px;
+            right: 30px;
+            z-index: 1000;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(238, 90, 36, 0.3);
+            width: 320px;
+            max-height: 400px;
+            overflow: hidden;
+            transition: var(--transition);
+            border: 3px solid #ff4757;
+            display: none;
+        }
+
+        .popup-header {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 16px;
+            font-weight: 700;
+            text-align: center;
+            font-size: 16px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        #already_flush_record {
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        #already_flush_record div {
+            padding: 12px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+            border-left: 4px solid #ff4757;
+            font-size: 14px;
+            transition: var(--transition);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        #already_flush_record div:hover {
+            background: rgba(255, 255, 255, 1);
+            transform: translateX(4px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        /* 暂无记录样式 */
+        .no-records {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            font-style: italic;
+            padding: 20px;
+            font-size: 14px;
+        }
+
+        /* 关闭按钮 */
+        #close {
+            position: fixed;
+            top: 60px;
+            right: 30px;
+            z-index: 1001;
+            background: white;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 8px 16px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: var(--transition);
+            box-shadow: var(--box-shadow);
+        }
+
+        #close:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .control-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .control-label {
+                min-width: auto;
+            }
+
+            #already_flush {
+                right: 10px;
+                left: 10px;
+                width: auto;
+            }
+
+            #close {
+                right: 10px;
+            }
         }
     </style>
     <script src="./jquery-2.1.3.min.js"></script>
     <script src="./date-deal-tools.js"></script>
 </head>
+
 <body>
 
-<div class="main">
-    <div>
-        时间：
-        <input id="time" type="text">
-        <input type="button" value="刷新" onclick="reflush()">
-    </div>
-    <div>
-        地图：
-        <select id="map">
-            <option value="bing_gong">冰宫</option>
-            <option value="mi_meng">迷梦</option>
-            <option value="yin_wu">隐雾</option>
-            <option value="ge_bi">戈壁</option>
-            <option value="hai_dao">海岛</option>
-            <option value="huo_shan">火山</option>
-            <!--            <option>、</option>-->
-        </select>
-        -
-        <select id="boss_lv">
-            <option value="16" attr-date="30">16</option>
-            <option value="17" attr-date="40">17</option>
-            <option value="18" attr-date="60">18</option>
-            <option value="22" attr-date="30">22</option>
-            <option value="23" attr-date="40">23</option>
-            <option value="26" attr-date="30">26</option>
-            <option value="27" attr-date="40">27</option>
-            <option value="28" attr-date="40">28</option>
-            <option value="29" attr-date="40">29</option>
-            <option value="30" attr-date="60">31</option>
-            <option value="30" attr-date="60">30</option>
-            <option value="32" attr-date="30">32</option>
-            <option value="33" attr-date="40">33</option>
-            <option value="36" attr-date="30">36</option>
-            <option value="37" attr-date="40">37</option>
-            <option value="38" attr-date="60">38</option>
-            <option value="41" attr-date="30">41</option>
-            <option value="42" attr-date="40">42</option>
-            <option value="43" attr-date="60">43</option>
-            <option value="46" attr-date="30">46</option>
-            <option value="47" attr-date="40">47</option>
-            <option value="48" attr-date="60">48</option>
-            <option value="51" attr-date="30">51</option>
-            <option value="52" attr-date="40">52</option>
-            <option value="53" attr-date="60">53</option>
-            <option value="54" attr-date="40">54</option>
-            <option value="55" attr-date="60">55</option>
-            <option value="56" attr-date="30">56</option>
-            <option value="57" attr-date="40">57</option>
-            <option value="58" attr-date="60">58</option>
-            <option value="61" attr-date="30">61</option>
-            <option value="62" attr-date="40">62</option>
-            <option value="63" attr-date="60">63</option>
-            <option value="66" attr-date="30">66</option>
-            <option value="66" attr-date="40">67</option>
-            <option value="68" attr-date="60">68</option>
-            <option value="71" attr-date="30">71</option>
-            <option value="72" attr-date="40">72</option>
-            <option value="73" attr-date="60">73</option>
-            <option value="75" attr-date="30">75</option>
-            <option value="75" attr-date="40">76</option>
-            <option value="77" attr-date="30">77</option>
-            <option value="78" attr-date="30">78</option>
-            <option value="81" attr-date="30">81</option>
-            <option value="82" attr-date="30">82</option>
-            <option value="83" attr-date="30">83</option>
-            <option value="86" attr-date="30">86</option>
-            <option value="87" attr-date="30">87</option>
-            <option value="88" attr-date="30">88</option>
-            <option value="91" attr-date="30">91</option>
-            <option value="92" attr-date="30">92</option>
-            <option value="93" attr-date="30">93</option>
-            <option value="96" attr-date="30">96</option>
-            <option value="97" attr-date="30">97</option>
-            <option value="98" attr-date="30">98</option>
-        </select>
-        -
-        <select id="boss_quality">
-            <option value="30">良品</option>
-            <option value="40">上品</option>
-            <option value="60">精品</option>
-        </select>
-        <input type="button" id="sure" onclick="sure()" value="计 时">
-    </div>
-    <div id="record">
+    <div class="main">
+        <div class="header">
+            <h1>魔域BOSS刷新提示器</h1>
+        </div>
 
-    </div>
-    <div id="close" onclick="closeBtn(this)" data-status="0">关闭</div>
-    <div id="already_flush">
-        <div><b>已刷新纪录</b></div>
-        <div id="already_flush_record">
+        <div class="control-panel">
+            <div class="control-row">
+                <span class="control-label">时间：</span>
+                <input id="time" type="text">
+                <button class="btn btn-secondary" onclick="reflush()">刷新</button>
+            </div>
 
+            <div class="control-row">
+                <div class="control-group">
+                    <span class="control-label">地图：</span>
+                    <select id="map">
+                        <option value="bing_gong">冰宫</option>
+                        <option value="mi_meng">迷梦</option>
+                        <option value="yin_wu">隐雾</option>
+                        <option value="ge_bi">戈壁</option>
+                        <option value="hai_dao">海岛</option>
+                        <option value="huo_shan">火山</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="control-row">
+                <div class="control-group">
+                    <span class="control-label">等级：</span>
+                    <select id="boss_lv">
+                        <option value="16" attr-date="30">16</option>
+                        <option value="17" attr-date="40">17</option>
+                        <option value="18" attr-date="60">18</option>
+                        <option value="22" attr-date="30">22</option>
+                        <option value="23" attr-date="40">23</option>
+                        <option value="26" attr-date="30">26</option>
+                        <option value="27" attr-date="40">27</option>
+                        <option value="28" attr-date="40">28</option>
+                        <option value="29" attr-date="40">29</option>
+                        <option value="30" attr-date="60">31</option>
+                        <option value="30" attr-date="60">30</option>
+                        <option value="32" attr-date="30">32</option>
+                        <option value="33" attr-date="40">33</option>
+                        <option value="36" attr-date="30">36</option>
+                        <option value="37" attr-date="40">37</option>
+                        <option value="38" attr-date="60">38</option>
+                        <option value="41" attr-date="30">41</option>
+                        <option value="42" attr-date="40">42</option>
+                        <option value="43" attr-date="60">43</option>
+                        <option value="46" attr-date="30">46</option>
+                        <option value="47" attr-date="40">47</option>
+                        <option value="48" attr-date="60">48</option>
+                        <option value="51" attr-date="30">51</option>
+                        <option value="52" attr-date="40">52</option>
+                        <option value="53" attr-date="60">53</option>
+                        <option value="54" attr-date="40">54</option>
+                        <option value="55" attr-date="60">55</option>
+                        <option value="56" attr-date="30">56</option>
+                        <option value="57" attr-date="40">57</option>
+                        <option value="58" attr-date="60">58</option>
+                        <option value="61" attr-date="30">61</option>
+                        <option value="62" attr-date="40">62</option>
+                        <option value="63" attr-date="60">63</option>
+                        <option value="66" attr-date="30">66</option>
+                        <option value="66" attr-date="40">67</option>
+                        <option value="68" attr-date="60">68</option>
+                        <option value="71" attr-date="30">71</option>
+                        <option value="72" attr-date="40">72</option>
+                        <option value="73" attr-date="60">73</option>
+                        <option value="75" attr-date="30">75</option>
+                        <option value="75" attr-date="40">76</option>
+                        <option value="77" attr-date="30">77</option>
+                        <option value="78" attr-date="30">78</option>
+                        <option value="81" attr-date="30">81</option>
+                        <option value="82" attr-date="30">82</option>
+                        <option value="83" attr-date="30">83</option>
+                        <option value="86" attr-date="30">86</option>
+                        <option value="87" attr-date="30">87</option>
+                        <option value="88" attr-date="30">88</option>
+                        <option value="91" attr-date="30">91</option>
+                        <option value="92" attr-date="30">92</option>
+                        <option value="93" attr-date="30">93</option>
+                        <option value="96" attr-date="30">96</option>
+                        <option value="97" attr-date="30">97</option>
+                        <option value="98" attr-date="30">98</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="control-row">
+                <div class="control-group">
+                    <span class="control-label">品质：</span>
+                    <select id="boss_quality">
+                        <option value="30">良品</option>
+                        <option value="40">上品</option>
+                        <option value="60">精品</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="control-row">
+                <button class="btn btn-primary" id="sure" onclick="sure()">开始计时</button>
+            </div>
+        </div>
+
+        <div class="records-section">
+            <div class="section-title">BOSS记录</div>
+            <div id="record"></div>
+        </div>
+
+        <div id="close" onclick="closeBtn(this)" data-status="0">关闭</div>
+        <div id="already_flush">
+            <div class="popup-header">已刷新记录</div>
+            <div id="already_flush_record"></div>
         </div>
     </div>
-</div>
 </body>
 <script>
+    // 数据持久化存储管理器
+    const StorageManager = {
+        STORAGE_KEY: 'moyu_boss_records',
+        FLUSHED_KEY: 'moyu_boss_flushed_records',
+
+        // 保存BOSS记录
+        saveBossRecord(record) {
+            try {
+                const records = this.getBossRecords();
+                records.unshift(record);
+                localStorage.setItem(this.STORAGE_KEY, JSON.stringify(records));
+                return true;
+            } catch (error) {
+                console.error('保存BOSS记录失败:', error);
+                return false;
+            }
+        },
+
+        // 获取所有BOSS记录
+        getBossRecords() {
+            try {
+                const data = localStorage.getItem(this.STORAGE_KEY);
+                return data ? JSON.parse(data) : [];
+            } catch (error) {
+                console.error('读取BOSS记录失败:', error);
+                return [];
+            }
+        },
+
+        // 保存已刷新记录
+        saveFlushedRecord(record) {
+            try {
+                const records = this.getFlushedRecords();
+                records.unshift(record);
+                localStorage.setItem(this.FLUSHED_KEY, JSON.stringify(records));
+                return true;
+            } catch (error) {
+                console.error('保存已刷新记录失败:', error);
+                return false;
+            }
+        },
+
+        // 获取已刷新记录
+        getFlushedRecords() {
+            try {
+                const data = localStorage.getItem(this.FLUSHED_KEY);
+                return data ? JSON.parse(data) : [];
+            } catch (error) {
+                console.error('读取已刷新记录失败:', error);
+                return [];
+            }
+        },
+
+        // 清空所有记录
+        clearAllRecords() {
+            try {
+                localStorage.removeItem(this.STORAGE_KEY);
+                localStorage.removeItem(this.FLUSHED_KEY);
+                return true;
+            } catch (error) {
+                console.error('清空记录失败:', error);
+                return false;
+            }
+        },
+
+        // 检查存储是否可用
+        isStorageAvailable() {
+            try {
+                const test = '__storage_test__';
+                localStorage.setItem(test, test);
+                localStorage.removeItem(test);
+                return true;
+            } catch (error) {
+                return false;
+            }
+        }
+    };
+
+    // 表格渲染器
+    const TableRenderer = {
+        // 渲染BOSS记录表格
+        renderBossTable(records) {
+            if (!records || records.length === 0) {
+                return '<div class="empty-state">暂无BOSS记录</div>';
+            }
+
+            const tableHTML = `
+                <table class="boss-table">
+                    <thead>
+                        <tr>
+                            <th>地图</th>
+                            <th>等级</th>
+                            <th>品质</th>
+                            <th>死亡时间</th>
+                            <th>复活时间</th>
+                            <th>状态</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${records.map((record, index) => this.renderTableRow(record, index)).join('')}
+                    </tbody>
+                </table>
+            `;
+            return tableHTML;
+        },
+
+        // 渲染单行数据
+        renderTableRow(record, index) {
+            const statusClass = record.status === 'waiting' ? 'status-waiting' : 'status-revived';
+            const statusText = record.status === 'waiting' ? '等待复活' : '已复活';
+
+            return `
+                <tr data-record-id="${record.id}" data-revive-time="${record.reviveTime}">
+                    <td>${record.map}</td>
+                    <td>${record.level}</td>
+                    <td>${record.quality}</td>
+                    <td class="death-time">${record.deathTime}</td>
+                    <td class="revive-time">${record.reviveTime}</td>
+                    <td class="${statusClass}">${statusText}</td>
+                </tr>
+            `;
+        },
+
+        // 从旧格式HTML中提取数据
+        parseOldRecord(html) {
+            const $html = $(html);
+            const messageText = $html.find('am.message').text() || '';
+            const reviveTimeText = $html.find('span').text() || '';
+
+            // 解析消息格式：地图-等级-品质
+            const parts = messageText.split('-');
+            if (parts.length >= 3) {
+                return {
+                    id: Date.now().toString() + Math.random(),
+                    map: parts[0],
+                    level: parts[1],
+                    quality: parts[2],
+                    deathTime: '未知',
+                    reviveTime: reviveTimeText,
+                    status: 'waiting',
+                    html: html
+                };
+            }
+            return null;
+        }
+    };
 
     $(function () {
         //dateCutSecendsNum
@@ -169,10 +647,86 @@
         $('#time').val(t);
         // console.log(DateTools.dateAddSecendsNumTime(t, 30*60));
 
+        // 页面加载时恢复数据
+        loadStoredData();
+
         setInterval(function () {
             remindMe();
         }, 1000);
     });
+
+    // 加载存储的数据
+    function loadStoredData() {
+        if (!StorageManager.isStorageAvailable()) {
+            console.warn('浏览器不支持localStorage，数据将无法持久化保存');
+            return;
+        }
+
+        // 恢复BOSS记录 - 处理数据迁移
+        let bossRecords = StorageManager.getBossRecords();
+
+        // 检查是否需要数据迁移（从旧HTML格式转换为新的结构化格式）
+        let needsMigration = false;
+        const migratedRecords = [];
+
+        bossRecords.forEach(function (record) {
+            if (record.html && (!record.map || !record.level || !record.quality)) {
+                // 这是旧格式的记录，需要迁移
+                const migratedRecord = TableRenderer.parseOldRecord(record.html);
+                if (migratedRecord) {
+                    migratedRecord.id = record.id || migratedRecord.id;
+                    migratedRecord.createTime = record.createTime || Date.now();
+                    migratedRecord.status = record.status || 'waiting';
+                    migratedRecords.push(migratedRecord);
+                    needsMigration = true;
+                }
+            } else if (record.map && record.level && record.quality) {
+                // 这是新格式的记录，直接使用
+                migratedRecords.push(record);
+            }
+        });
+
+        // 如果需要迁移，保存迁移后的数据
+        if (needsMigration) {
+            localStorage.setItem(StorageManager.STORAGE_KEY, JSON.stringify(migratedRecords));
+            console.log('数据迁移完成');
+        }
+
+        // 使用表格渲染
+        const tableHtml = TableRenderer.renderBossTable(migratedRecords);
+        $('#record').html(tableHtml);
+
+        // 添加表格行点击事件处理
+        addTableClickHandlers();
+
+        // 恢复已刷新记录 - 清理无效数据
+        let flushedRecords = StorageManager.getFlushedRecords();
+
+        // 过滤掉无效的记录
+        const validFlushedRecords = flushedRecords.filter(function (record) {
+            return record.message &&
+                record.message !== 'undefined' &&
+                record.message.trim() !== '' &&
+                record.message !== 'null';
+        });
+
+        // 如果过滤后的记录数量不同，说明有无效数据，需要清理
+        if (validFlushedRecords.length !== flushedRecords.length) {
+            localStorage.setItem(StorageManager.FLUSHED_KEY, JSON.stringify(validFlushedRecords));
+            console.log('清理无效的已刷新记录');
+        }
+
+        if (validFlushedRecords.length > 0) {
+            let flushedHtml = '';
+            validFlushedRecords.forEach(function (record) {
+                flushedHtml += `<div>${record.message}</div>`;
+            });
+            $('#already_flush_record').html(flushedHtml);
+        } else {
+            // 显示暂无记录
+            $('#already_flush_record').html('<div class="no-records">暂无刷新记录</div>');
+        }
+    }
 
     function reflush() {
         var t = DateTools.getNowDate();
@@ -187,51 +741,196 @@
         var str = `<am class="message">${map}-${lv}-${quality}</am>`;
         var time = $('#time').val();
         //加上boss刷新时间
-        var add_res_time = DateTools.dateAddSecendsNumTime(time, quality_val*60);
+        var add_res_time = DateTools.dateAddSecendsNumTime(time, quality_val * 60);
         var time_htm = `<span>${add_res_time}</span>`;
         var htm = `<div>${str} | ${time}  -  <b style="color: green">${time_htm}</b></div>`;
-        var record_htm = $('#record').html();
-        $('#record').html('');//清空
-        $('#record').append(htm+record_htm);
+
+        // 创建记录对象并保存到存储
+        var recordData = {
+            id: Date.now().toString(),
+            map: map,
+            level: lv,
+            quality: quality,
+            qualityValue: quality_val,
+            deathTime: time,
+            reviveTime: add_res_time,
+            html: htm,
+            createTime: Date.now(),
+            status: 'waiting'
+        };
+
+        // 保存到localStorage
+        StorageManager.saveBossRecord(recordData);
+
+        // 重新渲染表格
+        const bossRecords = StorageManager.getBossRecords();
+        const tableHtml = TableRenderer.renderBossTable(bossRecords);
+        $('#record').html(tableHtml);
+
+        // 添加表格行点击事件处理
+        addTableClickHandlers();
     }
-    
+
     //实时读取时间
     function remindMe() {
-        // $('#record div span').length
         var t = DateTools.getNowDate();
+
+        // 检查表格中的复活时间
+        $('.boss-table tbody tr').each(function () {
+            var $row = $(this);
+            var reviveTime = $row.attr('data-revive-time');
+            var currentTime = new Date(t);
+            var bossReviveTime = new Date(reviveTime);
+            var timeDiff = bossReviveTime.getTime() - currentTime.getTime();
+            var minutesDiff = Math.floor(timeDiff / (1000 * 60));
+
+            // 检查是否在3分钟内即将复活（且状态为等待复活）
+            var currentStatus = $row.find('td:eq(5)').text();
+            if (currentStatus === '等待复活' && minutesDiff <= 3 && minutesDiff > 0) {
+                // 添加3分钟内高亮样式（如果还没有被手动取消）
+                if (!$row.hasClass('highlight-dismissed')) {
+                    $row.addClass('highlight-soon');
+                    console.log('添加高亮:', minutesDiff, '分钟后复活');
+                }
+            } else if (minutesDiff <= 0) {
+                // 移除高亮样式（时间已过）
+                $row.removeClass('highlight-soon highlight-dismissed');
+            }
+
+            // 检查是否已经到了复活时间或已经过了复活时间
+            if (currentTime >= bossReviveTime) {
+                var recordId = $row.attr('data-record-id');
+
+                // 检查当前状态，如果还是等待中，则触发复活
+                if (currentStatus === '等待复活') {
+                    // 高亮显示该行
+                    $row.css({
+                        'background-color': '#ffebee !important',
+                        'border': '2px solid #f44336'
+                    });
+
+                    // 获取BOSS信息
+                    var map = $row.find('td:eq(0)').text();
+                    var level = $row.find('td:eq(1)').text();
+                    var quality = $row.find('td:eq(2)').text();
+                    var message = `${map}-${level}-${quality}`;
+
+                    alert('BOSS刷新了：' + message);
+                    reflushed(message);
+
+                    // 更新记录状态为"已复活"
+                    updateRecordStatus(recordId, 'revived');
+
+                    // 重新渲染表格
+                    const bossRecords = StorageManager.getBossRecords();
+                    const tableHtml = TableRenderer.renderBossTable(bossRecords);
+                    $('#record').html(tableHtml);
+                    
+                    // 添加表格行点击事件处理
+                    addTableClickHandlers();
+                }
+            }
+        });
+
+        // 兼容旧格式的记录（如果还有的话）
         $('#record div span').each(function (a, b) {
-            if($(b).html() == t){
-                $(b).parent().css({border:'1px red solid'});
-                var message = $(b).parent().find('am').html();
-                alert('BOSS刷新了：'+message);
+            if ($(b).html() == t) {
+                $(b).parent().css({ border: '1px red solid' });
+                var messageElement = $(b).parent().find('am.message');
+                var message = messageElement.length > 0 ? messageElement.html() : '未知BOSS';
+
+                // 确保message不为空或undefined
+                if (!message || message === 'undefined') {
+                    message = '未知BOSS';
+                }
+
+                alert('BOSS刷新了：' + message);
                 reflushed(message);
                 $(b).parent().remove();
             }
         });
+    }
 
+    // 更新记录状态
+    function updateRecordStatus(recordId, newStatus) {
+        try {
+            const records = StorageManager.getBossRecords();
+            const updatedRecords = records.map(record => {
+                if (record.id === recordId) {
+                    return { ...record, status: newStatus };
+                }
+                return record;
+            });
+            localStorage.setItem(StorageManager.STORAGE_KEY, JSON.stringify(updatedRecords));
+        } catch (error) {
+            console.error('更新记录状态失败:', error);
+        }
+    }
+
+    // 添加表格行点击事件处理
+    function addTableClickHandlers() {
+        $('.boss-table tbody tr').off('click').on('click', function () {
+            var $row = $(this);
+
+            // 如果行有高亮样式，点击后取消高亮
+            if ($row.hasClass('highlight-soon')) {
+                $row.removeClass('highlight-soon').addClass('highlight-dismissed');
+            }
+        });
+    }
+
+    // 根据ID移除记录
+    function removeRecordById(recordId) {
+        try {
+            const records = StorageManager.getBossRecords();
+            const filteredRecords = records.filter(record => record.id !== recordId);
+            localStorage.setItem(StorageManager.STORAGE_KEY, JSON.stringify(filteredRecords));
+        } catch (error) {
+            console.error('移除记录失败:', error);
+        }
     }
 
     //已刷新
     function reflushed(message) {
+        // 确保message不为空或undefined
+        if (!message || message === 'undefined' || message.trim() === '') {
+            message = '未知BOSS';
+        }
+
+        // 保存已刷新记录到localStorage
+        var flushedRecord = {
+            message: message,
+            time: DateTools.getNowDate(),
+            timestamp: Date.now()
+        };
+        StorageManager.saveFlushedRecord(flushedRecord);
+
         var htm = `<div>${message}</div>`;
         var ahtml = $('#already_flush_record').html();
-        $('#already_flush_record').html('');
-        $('#already_flush_record').html(htm+ahtml);
+
+        // 如果当前显示的是"暂无记录"，则清空后再添加
+        if (ahtml.includes('no-records')) {
+            $('#already_flush_record').html(htm);
+        } else {
+            $('#already_flush_record').html('');
+            $('#already_flush_record').html(htm + ahtml);
+        }
     }
 
     //关闭
     function closeBtn(obj) {
         var attr = $(obj).attr('data-status');
         console.log(attr)
-        if(attr == 0){
+        if (attr == 0) {
             $(obj).attr('data-status', 1);
             $('#already_flush').hide();
             $(obj).html('显示');
-        }else{
+        } else {
             $(obj).attr('data-status', 0);
             $('#already_flush').show();
             $(obj).html('关闭');
         }
     }
 </script>
+
 </html>
