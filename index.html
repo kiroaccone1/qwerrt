@@ -1243,10 +1243,12 @@
     function restartTimer(recordId) {
         try {
             const records = StorageManager.getBossRecords();
-            const currentTime = DateTools.getNowDate();
 
             const updatedRecords = records.map(record => {
                 if (record.id === recordId) {
+                    // 使用原来的复活时间作为新的死亡时间（BOSS在复活时间点被击杀）
+                    const newDeathTime = record.reviveTime;
+
                     // 使用配置文件获取BOSS复活时间
                     const reviveTimeSeconds = CONFIG.getBossReviveTime(record.qualityValue);
 
@@ -1256,14 +1258,16 @@
                         finalReviveTime -= CONFIG.timing.earlyReminderOffset;
                     }
 
-                    // 计算新的复活时间
-                    const newReviveTime = DateTools.dateAddSecendsNumTime(currentTime, finalReviveTime);
+                    // 从原复活时间开始计算新的复活时间
+                    const newReviveTime = DateTools.dateAddSecendsNumTime(newDeathTime, finalReviveTime);
 
-                    console.log(`重新计时：${record.map}-${record.level}-${record.quality}，新复活时间：${newReviveTime}`);
+                    console.log(`重新计时：${record.map}-${record.level}-${record.quality}`);
+                    console.log(`原复活时间：${record.reviveTime} → 新死亡时间：${newDeathTime}`);
+                    console.log(`新复活时间：${newReviveTime}`);
 
                     return {
                         ...record,
-                        deathTime: currentTime,
+                        deathTime: newDeathTime,
                         reviveTime: newReviveTime,
                         status: 'waiting',
                         createTime: Date.now() // 更新创建时间，避免5秒防重复限制
