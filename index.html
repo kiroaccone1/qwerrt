@@ -142,6 +142,49 @@
             background: #d1d5db;
         }
 
+        /* 小按钮样式 */
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+            min-width: auto;
+        }
+
+        /* 图标按钮样式 */
+        .btn-icon {
+            padding: 4px 8px;
+            font-size: 16px;
+            min-width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-color);
+            background: white;
+            margin: 0 2px;
+        }
+
+        .btn-icon:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-edit:hover {
+            background: #e3f2fd;
+            border-color: var(--primary-color);
+        }
+
+        .btn-delete:hover {
+            background: #ffebee;
+            border-color: var(--danger-color);
+        }
+
+        /* 操作按钮组 */
+        .action-buttons {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
         /* 记录区域 */
         .records-section {
             padding: 24px;
@@ -272,7 +315,7 @@
             background-color: #fff3cd !important;
         }
 
-        /* 60秒内即将复活的BOSS闪烁样式 */
+        /* 90秒内即将复活的BOSS闪烁样式 */
         .boss-table tbody tr.highlight-critical {
             background-color: #ffebee !important;
             border: 3px solid #f44336 !important;
@@ -284,7 +327,7 @@
             background-color: #ffebee !important;
         }
 
-        /* 60秒内剩余秒数的特殊样式 */
+        /* 90秒内剩余秒数的特殊样式 */
         .boss-table tbody tr.highlight-critical .remaining-seconds {
             font-weight: 900 !important;
             font-size: 18px !important;
@@ -494,7 +537,7 @@
                         <option value="36" attr-date="30">36</option>
                         <option value="37" attr-date="45">37</option>
                         <option value="38" attr-date="60">38</option>
-                        <option value="41" attr-date="30">41</option>
+                        <option value="41" attr-date="60">41</option>
                         <option value="42" attr-date="45">42</option>
                         <option value="43" attr-date="60">43</option>
                         <option value="46" attr-date="30">46</option>
@@ -507,13 +550,13 @@
                         <option value="55" attr-date="60">55</option>
                         <option value="56" attr-date="30">56</option>
                         <option value="57" attr-date="45">57</option>
-                        <option value="58" attr-date="60">58</option>
+                        <option value="58" attr-date="90">58</option>
                         <option value="61" attr-date="30">61</option>
                         <option value="62" attr-date="45">62</option>
                         <option value="63" attr-date="60">63</option>
                         <option value="66" attr-date="30">66</option>
                         <option value="66" attr-date="45">67</option>
-                        <option value="68" attr-date="60">68</option>
+                        <option value="68" attr-date="90">68</option>
                         <option value="71" attr-date="30">71</option>
                         <option value="72" attr-date="45">72</option>
                         <option value="73" attr-date="60">73</option>
@@ -688,11 +731,28 @@
                 return '<div class="empty-state">暂无有效BOSS记录</div>';
             }
 
-            // 按复活时间排序：最新复活的在前面
+            // 按剩余时间排序：倒计时少的在前面
+            const currentTime = new Date().getTime();
             const sortedRecords = [...activeRecords].sort((a, b) => {
-                const timeA = new Date(a.reviveTime).getTime();
-                const timeB = new Date(b.reviveTime).getTime();
-                return timeB - timeA; // 降序排列，最新的在前面
+                // 已复活的BOSS排在后面
+                if (a.status === 'revived' && b.status === 'waiting') return 1;
+                if (a.status === 'waiting' && b.status === 'revived') return -1;
+
+                // 等待复活的BOSS：按剩余时间升序排列（剩余时间少的在前面）
+                if (a.status === 'waiting' && b.status === 'waiting') {
+                    const remainingA = new Date(a.reviveTime).getTime() - currentTime;
+                    const remainingB = new Date(b.reviveTime).getTime() - currentTime;
+                    return remainingA - remainingB;
+                }
+
+                // 已复活的BOSS：按复活时间降序排列（最近复活的在前面）
+                if (a.status === 'revived' && b.status === 'revived') {
+                    const timeA = new Date(a.reviveTime).getTime();
+                    const timeB = new Date(b.reviveTime).getTime();
+                    return timeB - timeA;
+                }
+
+                return 0;
             });
 
             const tableHTML = `
@@ -706,6 +766,7 @@
                             <th>复活时间</th>
                             <th>剩余秒数</th>
                             <th>状态</th>
+                            <th>操作</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -730,6 +791,15 @@
             const remainingSeconds = this.calculateRemainingSeconds(record.reviveTime);
             const remainingDisplay = record.status === 'waiting' ? remainingSeconds : 0;
 
+            // 操作按钮 - 使用图标
+            const actionButtons = `
+                <div class="action-buttons">
+                    <button class="btn btn-icon btn-sm" onclick="restartTimer('${record.id}')" title="重新计时">🔄</button>
+                    <button class="btn btn-icon btn-sm btn-edit" onclick="editRecord('${record.id}')" title="编辑">✏️</button>
+                    <button class="btn btn-icon btn-sm btn-delete" onclick="deleteRecord('${record.id}')" title="删除">🗑️</button>
+                </div>
+            `;
+
             return `
                 <tr class="${rowClass}" data-record-id="${record.id}" data-revive-time="${record.reviveTime}">
                     <td>${record.map}</td>
@@ -739,6 +809,7 @@
                     <td class="revive-time">${formattedReviveTime}</td>
                     <td class="remaining-seconds">${remainingDisplay}</td>
                     <td class="${statusClass}">${statusText}</td>
+                    <td>${actionButtons}</td>
                 </tr>
             `;
         },
@@ -1055,9 +1126,9 @@
                 var remainingSeconds = Math.max(0, secondsDiff);
                 $remainingCell.text(remainingSeconds);
 
-                // 检查是否在60秒内即将复活（闪烁提示）
-                if (remainingSeconds <= 60 && remainingSeconds > 0) {
-                    // 添加60秒内闪烁样式
+                // 检查是否在90秒内即将复活（闪烁提示）
+                if (remainingSeconds <= CONFIG.timing.criticalReminderTime && remainingSeconds > 0) {
+                    // 添加90秒内闪烁样式
                     $row.removeClass('highlight-soon').addClass('highlight-critical');
                 } else if (minutesDiff <= 3 && minutesDiff > 0) {
                     // 检查是否在3分钟内即将复活（普通高亮）
@@ -1165,6 +1236,160 @@
             localStorage.setItem(StorageManager.STORAGE_KEY, JSON.stringify(filteredRecords));
         } catch (error) {
             console.error('移除记录失败:', error);
+        }
+    }
+
+    // 重新计时功能
+    function restartTimer(recordId) {
+        try {
+            const records = StorageManager.getBossRecords();
+            const currentTime = DateTools.getNowDate();
+
+            const updatedRecords = records.map(record => {
+                if (record.id === recordId) {
+                    // 使用配置文件获取BOSS复活时间
+                    const reviveTimeSeconds = CONFIG.getBossReviveTime(record.qualityValue);
+
+                    // 减去90秒避免错过（仅在生产环境）
+                    let finalReviveTime = reviveTimeSeconds;
+                    if (!CONFIG.isLocalEnv()) {
+                        finalReviveTime -= CONFIG.timing.earlyReminderOffset;
+                    }
+
+                    // 计算新的复活时间
+                    const newReviveTime = DateTools.dateAddSecendsNumTime(currentTime, finalReviveTime);
+
+                    console.log(`重新计时：${record.map}-${record.level}-${record.quality}，新复活时间：${newReviveTime}`);
+
+                    return {
+                        ...record,
+                        deathTime: currentTime,
+                        reviveTime: newReviveTime,
+                        status: 'waiting',
+                        createTime: Date.now() // 更新创建时间，避免5秒防重复限制
+                    };
+                }
+                return record;
+            });
+
+            // 保存更新后的记录
+            localStorage.setItem(StorageManager.STORAGE_KEY, JSON.stringify(updatedRecords));
+
+            // 重新渲染表格
+            const tableHtml = TableRenderer.renderBossTable(updatedRecords);
+            $('#record').html(tableHtml);
+
+            // 添加表格行点击事件处理
+            addTableClickHandlers();
+
+            // 显示成功提示
+            const record = updatedRecords.find(r => r.id === recordId);
+            if (record) {
+                alert(`重新计时成功：${record.map}-${record.level}-${record.quality}`);
+            }
+
+        } catch (error) {
+            console.error('重新计时失败:', error);
+            alert('重新计时失败，请重试');
+        }
+    }
+
+    // 编辑记录功能
+    function editRecord(recordId) {
+        try {
+            const records = StorageManager.getBossRecords();
+            const record = records.find(r => r.id === recordId);
+
+            if (!record) {
+                alert('记录不存在');
+                return;
+            }
+
+            // 简单的编辑功能：修改死亡时间
+            const newDeathTime = prompt(`编辑死亡时间\n当前：${record.deathTime}`, record.deathTime);
+
+            if (newDeathTime && newDeathTime !== record.deathTime) {
+                // 验证时间格式
+                const testDate = new Date(newDeathTime);
+                if (isNaN(testDate.getTime())) {
+                    alert('时间格式不正确，请使用正确的时间格式');
+                    return;
+                }
+
+                // 重新计算复活时间
+                const reviveTimeSeconds = CONFIG.getBossReviveTime(record.qualityValue);
+                let finalReviveTime = reviveTimeSeconds;
+                if (!CONFIG.isLocalEnv()) {
+                    finalReviveTime -= CONFIG.timing.earlyReminderOffset;
+                }
+
+                const newReviveTime = DateTools.dateAddSecendsNumTime(newDeathTime, finalReviveTime);
+
+                // 更新记录
+                const updatedRecords = records.map(r => {
+                    if (r.id === recordId) {
+                        return {
+                            ...r,
+                            deathTime: newDeathTime,
+                            reviveTime: newReviveTime
+                        };
+                    }
+                    return r;
+                });
+
+                // 保存更新后的记录
+                localStorage.setItem(StorageManager.STORAGE_KEY, JSON.stringify(updatedRecords));
+
+                // 重新渲染表格
+                const tableHtml = TableRenderer.renderBossTable(updatedRecords);
+                $('#record').html(tableHtml);
+
+                // 添加表格行点击事件处理
+                addTableClickHandlers();
+
+                console.log(`编辑成功：${record.map}-${record.level}-${record.quality}`);
+            }
+
+        } catch (error) {
+            console.error('编辑记录失败:', error);
+            alert('编辑失败，请重试');
+        }
+    }
+
+    // 删除记录功能
+    function deleteRecord(recordId) {
+        try {
+            const records = StorageManager.getBossRecords();
+            const record = records.find(r => r.id === recordId);
+
+            if (!record) {
+                alert('记录不存在');
+                return;
+            }
+
+            // 确认删除
+            const confirmDelete = confirm(`确定要删除这条记录吗？\n${record.map}-${record.level}-${record.quality}`);
+
+            if (confirmDelete) {
+                // 过滤掉要删除的记录
+                const updatedRecords = records.filter(r => r.id !== recordId);
+
+                // 保存更新后的记录
+                localStorage.setItem(StorageManager.STORAGE_KEY, JSON.stringify(updatedRecords));
+
+                // 重新渲染表格
+                const tableHtml = TableRenderer.renderBossTable(updatedRecords);
+                $('#record').html(tableHtml);
+
+                // 添加表格行点击事件处理
+                addTableClickHandlers();
+
+                console.log(`删除成功：${record.map}-${record.level}-${record.quality}`);
+            }
+
+        } catch (error) {
+            console.error('删除记录失败:', error);
+            alert('删除失败，请重试');
         }
     }
 

@@ -1,8 +1,8 @@
 // 魔域BOSS提示器全局配置
 const CONFIG = {
     // 环境配置
-    env_system: 'LOCAL', // 'PROD' 生产环境 | 'LOCAL' 本地测试环境
-    
+    env_system: 'PROD', // 'PROD' 生产环境 | 'LOCAL' 本地测试环境
+
     // 测试环境下的BOSS复活时间（秒）
     boss_flush_time: 20,
 
@@ -31,8 +31,8 @@ const CONFIG = {
         reminderInterval: 1000, // 提醒检查间隔（毫秒）
         duplicatePreventionTime: 5, // 防重复添加时间（秒）
         earlyReminderOffset: 90, // 提前提醒时间（秒）- 仅生产环境
-        criticalReminderTime: 60, // 关键提醒时间（秒）
-        soonReminderTime: 180 // 即将提醒时间（秒）
+        criticalReminderTime: 90, // 关键提醒时间（秒）- 闪烁提示
+        soonReminderTime: 180 // 即将提醒时间（秒）- 3分钟高亮
     },
 
     // 地图配置
