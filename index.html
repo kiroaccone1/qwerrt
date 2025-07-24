@@ -456,6 +456,128 @@
             transform: translateY(-1px);
         }
 
+        /* BOSS刷新时间表按钮 */
+        #boss_schedule_btn {
+            position: fixed;
+            top: 120px;
+            right: 30px;
+            z-index: 1001;
+            background: white;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 8px 12px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 20px;
+            transition: var(--transition);
+            box-shadow: var(--box-shadow);
+        }
+
+        #boss_schedule_btn:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        /* BOSS刷新时间表弹窗 */
+        #boss_schedule {
+            position: fixed;
+            top: 80px;
+            right: 30px;
+            z-index: 1000;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(74, 144, 226, 0.3);
+            width: 600px;
+            max-height: 70vh;
+            overflow: hidden;
+            transition: var(--transition);
+            border: 3px solid var(--primary-color);
+            display: none;
+        }
+
+        #boss_schedule .popup-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 16px;
+            font-weight: 700;
+            text-align: center;
+            font-size: 16px;
+            position: relative;
+        }
+
+        #boss_schedule .close-btn {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #boss_schedule_content {
+            max-height: calc(70vh - 60px);
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .schedule-section {
+            margin-bottom: 24px;
+        }
+
+        .schedule-section h4 {
+            color: var(--primary-color);
+            margin: 0 0 12px 0;
+            font-size: 16px;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 4px;
+        }
+
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 16px;
+            font-size: 12px;
+        }
+
+        .schedule-table th {
+            background: var(--secondary-color);
+            padding: 8px 6px;
+            text-align: left;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+        }
+
+        .schedule-table td {
+            padding: 6px;
+            border: 1px solid var(--border-color);
+            vertical-align: top;
+        }
+
+        .schedule-table tbody tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .quality-info {
+            background: var(--secondary-color);
+            padding: 12px;
+            border-radius: var(--border-radius);
+            font-size: 12px;
+        }
+
+        .quality-info p {
+            margin: 8px 0;
+        }
+
         /* 响应式设计 */
         @media (max-width: 480px) {
             body {
@@ -608,6 +730,386 @@
         <div id="already_flush">
             <div class="popup-header">已刷新记录</div>
             <div id="already_flush_record"></div>
+        </div>
+
+        <!-- BOSS刷新时间表 -->
+        <div id="boss_schedule_btn" onclick="toggleBossSchedule()" title="BOSS刷新时间表">🗺️</div>
+        <div id="boss_schedule">
+            <div class="popup-header">
+                BOSS刷新时间表
+                <button class="close-btn" onclick="toggleBossSchedule()">×</button>
+            </div>
+            <div id="boss_schedule_content">
+                <div class="schedule-section">
+                    <h4>按时间顺序排列的BOSS刷新表</h4>
+                    <table class="schedule-table">
+                        <thead>
+                            <tr>
+                                <th>时间</th>
+                                <th>BOSS</th>
+                                <th>地图</th>
+                                <th>坐标</th>
+                                <th>品质</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>7:35-7:40</td>
+                                <td>28级冰妖</td>
+                                <td>隐雾沼泽</td>
+                                <td>533-506</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>7:39-7:41</td>
+                                <td>26级冰妖</td>
+                                <td>隐雾沼泽</td>
+                                <td>533-506</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>7:44</td>
+                                <td>42级巴洛骨</td>
+                                <td>砺风戈壁</td>
+                                <td>376-70</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>7:45-7:46</td>
+                                <td>27级冰妖</td>
+                                <td>隐雾沼泽</td>
+                                <td>533-506</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>7:50</td>
+                                <td>52级骑士</td>
+                                <td>砺风戈壁</td>
+                                <td>737-1072</td>
+                                <td>上品</td>
+                            </tr>
+                            <tr>
+                                <td>7:52</td>
+                                <td>31级提风</td>
+                                <td>隐雾沼泽</td>
+                                <td>728-417</td>
+                                <td>上品</td>
+                            </tr>
+                            <tr>
+                                <td>7:53</td>
+                                <td>17级绿精</td>
+                                <td>隐雾沼泽</td>
+                                <td>437-253</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>7:53</td>
+                                <td>21级灯笼</td>
+                                <td>隐雾沼泽</td>
+                                <td>363-346</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>7:53</td>
+                                <td>51级骑士</td>
+                                <td>砺风戈壁</td>
+                                <td>591-897</td>
+                                <td>上品</td>
+                            </tr>
+                            <tr>
+                                <td>7:55-7:58</td>
+                                <td>22-23级灯笼</td>
+                                <td>隐雾沼泽</td>
+                                <td>363-346</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>7:57</td>
+                                <td>46级角蜥</td>
+                                <td>砺风戈壁</td>
+                                <td>1129-923</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>8:00</td>
+                                <td>29级招魂</td>
+                                <td>隐雾沼泽</td>
+                                <td>566-845</td>
+                                <td>上品</td>
+                            </tr>
+                            <tr>
+                                <td>8:03-8:05</td>
+                                <td>30级招魂</td>
+                                <td>隐雾沼泽</td>
+                                <td>566-845</td>
+                                <td>上品</td>
+                            </tr>
+                            <tr>
+                                <td>8:03-8:05</td>
+                                <td>28级冰妖</td>
+                                <td>隐雾沼泽</td>
+                                <td>533-506</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>8:06</td>
+                                <td>26级冰妖</td>
+                                <td>隐雾沼泽</td>
+                                <td>533-506</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>8:07</td>
+                                <td>55级龙</td>
+                                <td>砺风戈壁</td>
+                                <td>722-1027</td>
+                                <td>精品</td>
+                            </tr>
+                            <tr>
+                                <td>8:08</td>
+                                <td>28级招魂</td>
+                                <td>隐雾沼泽</td>
+                                <td>566-845</td>
+                                <td>上品</td>
+                            </tr>
+                            <tr>
+                                <td>8:09-8:11</td>
+                                <td>18级绿精</td>
+                                <td>隐雾沼泽</td>
+                                <td>633-281</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>8:11</td>
+                                <td>53级骑士</td>
+                                <td>砺风戈壁</td>
+                                <td>737-1072</td>
+                                <td>上品</td>
+                            </tr>
+                            <tr>
+                                <td>8:13</td>
+                                <td>54级龙</td>
+                                <td>砺风戈壁</td>
+                                <td>690-942</td>
+                                <td>精品</td>
+                            </tr>
+                            <tr>
+                                <td>8:14</td>
+                                <td>33级提风</td>
+                                <td>隐雾沼泽</td>
+                                <td>728-417</td>
+                                <td>上品</td>
+                            </tr>
+                            <tr>
+                                <td>8:17</td>
+                                <td>43级巴洛骨</td>
+                                <td>砺风戈壁</td>
+                                <td>293-149</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>8:20</td>
+                                <td>32级提风</td>
+                                <td>隐雾沼泽</td>
+                                <td>728-417</td>
+                                <td>上品</td>
+                            </tr>
+                            <tr>
+                                <td>8:20</td>
+                                <td>38级望齿人</td>
+                                <td>砺风戈壁</td>
+                                <td>353-315</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>8:21</td>
+                                <td>68级死亡战士</td>
+                                <td>迷梦沼泽</td>
+                                <td>745-387</td>
+                                <td>精品</td>
+                            </tr>
+                            <tr>
+                                <td>8:23</td>
+                                <td>48级角蜥</td>
+                                <td>砺风戈壁</td>
+                                <td>1004-797</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>8:26</td>
+                                <td>42级巴洛骨</td>
+                                <td>砺风戈壁</td>
+                                <td>376-70</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>8:35</td>
+                                <td>31级提风(第二个)</td>
+                                <td>隐雾沼泽</td>
+                                <td>728-417</td>
+                                <td>上品</td>
+                            </tr>
+                            <tr>
+                                <td>8:47</td>
+                                <td>46级角蜥</td>
+                                <td>砺风戈壁</td>
+                                <td>1129-923</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>9:08</td>
+                                <td>42级巴洛骨</td>
+                                <td>砺风戈壁</td>
+                                <td>376-70</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>9:35</td>
+                                <td>46级角蜥</td>
+                                <td>砺风戈壁</td>
+                                <td>1129-923</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>9:45</td>
+                                <td>41级巴洛骨</td>
+                                <td>砺风戈壁</td>
+                                <td>638-305</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>9:55</td>
+                                <td>42级巴洛骨</td>
+                                <td>砺风戈壁</td>
+                                <td>376-70</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>10:49</td>
+                                <td>47级角蜥</td>
+                                <td>砺风戈壁</td>
+                                <td>1112-980</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>10:50</td>
+                                <td>37级望齿人</td>
+                                <td>砺风戈壁</td>
+                                <td>451-668</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>10:52</td>
+                                <td>54级巴洛骨</td>
+                                <td>砺风戈壁</td>
+                                <td>690-942</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>7:39-7:41</td>
+                                <td>26级冰妖</td>
+                                <td>533-506</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>7:45-7:46</td>
+                                <td>27级冰妖</td>
+                                <td>533-506</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>7:52</td>
+                                <td>31级提风</td>
+                                <td>728-417</td>
+                                <td>上品</td>
+                            </tr>
+                            <tr>
+                                <td>7:53</td>
+                                <td>17级绿精</td>
+                                <td>437-253</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>7:53</td>
+                                <td>21级灯笼</td>
+                                <td>363-346</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>7:55-7:58</td>
+                                <td>22-23级灯笼</td>
+                                <td>363-346</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>8:00</td>
+                                <td>29级招魂</td>
+                                <td>566-845</td>
+                                <td>上品</td>
+                            </tr>
+                            <tr>
+                                <td>8:03-8:05</td>
+                                <td>30级招魂</td>
+                                <td>566-845</td>
+                                <td>上品</td>
+                            </tr>
+                            <tr>
+                                <td>8:03-8:05</td>
+                                <td>28级冰妖</td>
+                                <td>533-506</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>8:06</td>
+                                <td>26级冰妖</td>
+                                <td>533-506</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>8:08</td>
+                                <td>28级招魂</td>
+                                <td>566-845</td>
+                                <td>上品</td>
+                            </tr>
+                            <tr>
+                                <td>8:09-8:11</td>
+                                <td>18级绿精</td>
+                                <td>633-281</td>
+                                <td>良品</td>
+                            </tr>
+                            <tr>
+                                <td>8:14</td>
+                                <td>33级提风</td>
+                                <td>728-417</td>
+                                <td>上品</td>
+                            </tr>
+                            <tr>
+                                <td>8:20</td>
+                                <td>32级提风</td>
+                                <td>728-417</td>
+                                <td>上品</td>
+                            </tr>
+                            <tr>
+                                <td>8:35</td>
+                                <td>31级提风(第二个)</td>
+                                <td>728-417</td>
+                                <td>上品</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+
+
+                <div class="schedule-section">
+                    <h4>BOSS品质说明</h4>
+                    <div class="quality-info">
+                        <p><strong>良品BOSS</strong>：25-35分钟刷新，灵魂爆率10/1，大爆幻魔跟魔魂晶石</p>
+                        <p><strong>上品BOSS</strong>：50-70分钟刷新，灵魂爆率10/4，大爆经常出1个灵魂</p>
+                        <p><strong>精品BOSS</strong>：60-90分钟刷新，灵魂爆率10/6，经常出2个灵魂跟几个装备甚至几堆金币</p>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </body>
@@ -1439,6 +1941,16 @@
             $(obj).attr('data-status', 0);
             $('#already_flush').show();
             $(obj).html('关闭');
+        }
+    }
+
+    // BOSS刷新时间表显示/隐藏
+    function toggleBossSchedule() {
+        const schedule = $('#boss_schedule');
+        if (schedule.is(':visible')) {
+            schedule.hide();
+        } else {
+            schedule.show();
         }
     }
 </script>
