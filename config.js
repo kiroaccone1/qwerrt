@@ -32,7 +32,8 @@ const CONFIG = {
         duplicatePreventionTime: 5, // 防重复添加时间（秒）
         earlyReminderOffset: 120, // 提前提醒时间（秒）- 仅生产环境
         criticalReminderTime: 120, // 关键提醒时间（秒）- 闪烁提示
-        soonReminderTime: 180 // 即将提醒时间（秒）- 3分钟高亮
+        soonReminderTime: 180, // 即将提醒时间（秒）- 3分钟高亮
+        startTimeBuffer: 30 // 开始计时提前缓冲时间（秒）
     },
 
     // 地图配置

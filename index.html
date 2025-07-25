@@ -512,6 +512,69 @@
             color: white;
         }
 
+        /* 消息提示弹出框样式 */
+        .message-toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+            padding: 12px 24px;
+            border-radius: var(--border-radius);
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .message-toast.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) translateY(-10px);
+        }
+
+        .message-toast.success {
+            background: linear-gradient(135deg, var(--success-color) 0%, #5cb85c 100%);
+        }
+
+        .message-toast.error {
+            background: linear-gradient(135deg, var(--danger-color) 0%, #c9302c 100%);
+        }
+
+        .message-toast.warning {
+            background: linear-gradient(135deg, var(--warning-color) 0%, #ec971f 100%);
+        }
+
+        .message-toast.info {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #337ab7 100%);
+        }
+
+        /* 消息图标 */
+        .message-toast .icon {
+            display: inline-block;
+            margin-right: 8px;
+            font-size: 16px;
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 480px) {
+            .message-toast {
+                left: 20px;
+                right: 20px;
+                width: auto;
+                transform: translateY(-50%);
+                top: 50%;
+            }
+
+            .message-toast.show {
+                transform: translateY(-50%) translateY(-10px);
+            }
+        }
+
         /* BOSS刷新时间表弹窗 */
         #boss_schedule {
             position: fixed;
@@ -1621,6 +1684,90 @@
         }
     };
 
+    // 消息提示管理器
+    const MessageManager = {
+        // 显示消息提示
+        show(message, type = 'success', duration = 2000) {
+            // 移除现有的消息提示
+            this.hide();
+
+            // 创建消息元素
+            const toast = document.createElement('div');
+            toast.className = `message-toast ${type}`;
+            toast.id = 'message-toast';
+
+            // 设置图标
+            let icon = '';
+            switch (type) {
+                case 'success':
+                    icon = '✓';
+                    break;
+                case 'error':
+                    icon = '✗';
+                    break;
+                case 'warning':
+                    icon = '⚠';
+                    break;
+                case 'info':
+                    icon = 'ℹ';
+                    break;
+                default:
+                    icon = '✓';
+            }
+
+            // 设置内容
+            toast.innerHTML = `<span class="icon">${icon}</span>${message}`;
+
+            // 添加到页面
+            document.body.appendChild(toast);
+
+            // 触发显示动画
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 10);
+
+            // 自动隐藏
+            setTimeout(() => {
+                this.hide();
+            }, duration);
+
+            return toast;
+        },
+
+        // 隐藏消息提示
+        hide() {
+            const existingToast = document.getElementById('message-toast');
+            if (existingToast) {
+                existingToast.classList.remove('show');
+                setTimeout(() => {
+                    if (existingToast.parentNode) {
+                        existingToast.parentNode.removeChild(existingToast);
+                    }
+                }, 300);
+            }
+        },
+
+        // 成功消息
+        success(message, duration = 2000) {
+            return this.show(message, 'success', duration);
+        },
+
+        // 错误消息
+        error(message, duration = 3000) {
+            return this.show(message, 'error', duration);
+        },
+
+        // 警告消息
+        warning(message, duration = 2500) {
+            return this.show(message, 'warning', duration);
+        },
+
+        // 信息消息
+        info(message, duration = 2000) {
+            return this.show(message, 'info', duration);
+        }
+    };
+
     // 表格渲染器
     const TableRenderer = {
         // 格式化时间，去掉年份
@@ -2371,12 +2518,12 @@
             // 显示成功提示
             const record = updatedRecords.find(r => r.id === recordId);
             if (record) {
-                alert(`重新计时成功：${record.map}-${record.level}-${record.quality}`);
+                MessageManager.success(`重新计时成功：${record.map}-${record.level}-${record.quality}`);
             }
 
         } catch (error) {
             console.error('重新计时失败:', error);
-            alert('重新计时失败，请重试');
+            MessageManager.error('重新计时失败，请重试');
         }
     }
 
@@ -2398,7 +2545,7 @@
                 // 验证时间格式
                 const testDate = new Date(newDeathTime);
                 if (isNaN(testDate.getTime())) {
-                    alert('时间格式不正确，请使用正确的时间格式');
+                    MessageManager.error('时间格式不正确，请使用正确的时间格式');
                     return;
                 }
 
@@ -2434,11 +2581,12 @@
                 addTableClickHandlers();
 
                 console.log(`编辑成功：${record.map}-${record.level}-${record.quality}`);
+                MessageManager.success(`编辑成功：${record.map}-${record.level}-${record.quality}`);
             }
 
         } catch (error) {
             console.error('编辑记录失败:', error);
-            alert('编辑失败，请重试');
+            MessageManager.error('编辑失败，请重试');
         }
     }
 
@@ -2619,8 +2767,9 @@ const isWithinTimeLimit = record.createTime &&
     };
 
     // 保存到localStorage
-    StorageManager.saveBossRecord(recordData);
+    const saveResult = StorageManager.saveBossRecord(recordData);
 
+    if (saveResult) {
     // 重新渲染表格
     const bossRecords = StorageManager.getBossRecords();
     const tableHtml = TableRenderer.renderBossTable(bossRecords);
@@ -2628,6 +2777,13 @@ const isWithinTimeLimit = record.createTime &&
 
     // 添加表格行点击事件处理
     addTableClickHandlers();
+
+    // 显示成功提示
+    MessageManager.success('添加成功');
+    } else {
+    // 显示错误提示
+    MessageManager.error('添加失败，请重试');
+    }
     }
 
     //实时读取时间
@@ -3519,3 +3675,334 @@ const isWithinTimeLimit = record.createTime &&
                                                     </script>
 
                                                     </html>
+                                                    // 重新定义sure函数，添加消息提示功能
+                                                    function sure() {
+                                                    var map = $('#map option:selected').text();
+                                                    var lv = $('#boss_lv').val();
+                                                    var quality = $('#boss_quality option:selected').text();
+                                                    var quality_val = $('#boss_quality').val();
+
+                                                    // 检查5秒内是否有相同的BOSS记录
+                                                    if (isDuplicateWithinSeconds(map, lv, quality, 5)) {
+                                                    MessageManager.warning('5秒内不能重复添加相同的BOSS记录！');
+                                                    return;
+                                                    }
+
+                                                    var str = `<am class="message">${map}-${lv}-${quality}</am>`;
+                                                    var time = $('#time').val();
+
+                                                    // 使用配置文件获取BOSS复活时间
+                                                    console.log('当前环境:', CONFIG.env_system);
+                                                    console.log('原始品质值:', quality_val, '分钟');
+                                                    var reviveTimeSeconds = CONFIG.getBossReviveTime(quality_val);
+                                                    console.log('计算后的复活时间:', reviveTimeSeconds, '秒');
+
+                                                    // 减去提前提醒时间避免错过（仅在生产环境）
+                                                    if (!CONFIG.isLocalEnv()) {
+                                                    reviveTimeSeconds -= CONFIG.timing.earlyReminderOffset;
+                                                    console.log('生产环境：减去提前提醒时间后:', reviveTimeSeconds, '秒');
+                                                    } else {
+                                                    console.log('测试环境：不减去提前提醒时间');
+                                                    }
+
+                                                    var add_res_time = DateTools.dateAddSecendsNumTime(time,
+                                                    reviveTimeSeconds);
+                                                    var time_htm = `<span>${add_res_time}</span>`;
+                                                    var htm = `<div>${str} | ${time} - <b
+                                                            style="color: green">${time_htm}</b></div>`;
+
+                                                    // 先将相同地图、等级、品质的未过期记录设置为已过期
+                                                    expireDuplicateBossRecords(map, lv, quality);
+
+                                                    // 创建记录对象并保存到存储
+                                                    var recordData = {
+                                                    id: Date.now().toString(),
+                                                    map: map,
+                                                    level: lv,
+                                                    quality: quality,
+                                                    qualityValue: quality_val,
+                                                    deathTime: time,
+                                                    reviveTime: add_res_time,
+                                                    html: htm,
+                                                    createTime: Date.now(),
+                                                    status: 'waiting'
+                                                    };
+
+                                                    // 保存到localStorage
+                                                    const saveResult = StorageManager.saveBossRecord(recordData);
+
+                                                    if (saveResult) {
+                                                    // 重新渲染表格
+                                                    const bossRecords = StorageManager.getBossRecords();
+                                                    const tableHtml = TableRenderer.renderBossTable(bossRecords);
+                                                    $('#record').html(tableHtml);
+
+                                                    // 添加表格行点击事件处理
+                                                    addTableClickHandlers();
+
+                                                    // 显示成功提示
+                                                    MessageManager.success('添加成功');
+                                                    } else {
+                                                    // 显示错误提示
+                                                    MessageManager.error('添加失败，请重试');
+                                                    }
+                                                    } // 删除记录功
+                                                    能
+                                                    function deleteRecord(recordId) {
+                                                    try {
+                                                    const records = StorageManager.getBossRecords();
+                                                    const record = records.find(r => r.id === recordId);
+
+                                                    if (!record) {
+                                                    MessageManager.error('记录不存在');
+                                                    return;
+                                                    }
+
+                                                    // 确认删除
+                                                    if
+                                                    (confirm(`确定要删除这条记录吗？\n${record.map}-${record.level}-${record.quality}`))
+                                                    {
+                                                    // 从记录中移除
+                                                    const filteredRecords = records.filter(r => r.id !== recordId);
+                                                    localStorage.setItem(StorageManager.STORAGE_KEY,
+                                                    JSON.stringify(filteredRecords));
+
+                                                    // 重新渲染表格
+                                                    const tableHtml = TableRenderer.renderBossTable(filteredRecords);
+                                                    $('#record').html(tableHtml);
+
+                                                    // 添加表格行点击事件处理
+                                                    addTableClickHandlers();
+
+                                                    // 显示成功提示
+                                                    MessageManager.success(`删除成功：${record.map}-${record.level}-${record.quality}`);
+                                                    }
+
+                                                    } catch (error) {
+                                                    console.error('删除记录失败:', error);
+                                                    MessageManager.error('删除失败，请重试');
+                                                    }
+                                                    }    // 优
+化版sure函数，实现30秒提前缓冲逻辑
+    function sure() {
+        var map = $('#map option:selected').text();
+        var lv = $('#boss_lv').val();
+        var quality = $('#boss_quality option:selected').text();
+        var quality_val = $('#boss_quality').val();
+
+        // 检查5秒内是否有相同的BOSS记录
+        if (isDuplicateWithinSeconds(map, lv, quality, 5)) {
+            MessageManager.warning('5秒内不能重复添加相同的BOSS记录！');
+            return;
+        }
+
+        var str = `<am class="message">${map}-${lv}-${quality}</am>`;
+        var currentTime = $('#time').val();
+
+        // 计算提前30秒的开始时间
+        var startTimeBuffer = CONFIG.timing.startTimeBuffer; // 30秒缓冲
+        var adjustedStartTime = DateTools.dateAddSecendsNumTime(currentTime, -startTimeBuffer);
+        
+        console.log('当前时间:', currentTime);
+        console.log('提前缓冲时间:', startTimeBuffer, '秒');
+        console.log('调整后的开始时间:', adjustedStartTime);
+
+        // 使用配置文件获取BOSS复活时间
+        console.log('当前环境:', CONFIG.env_system);
+        console.log('原始品质值:', quality_val, '分钟');
+        var reviveTimeSeconds = CONFIG.getBossReviveTime(quality_val);
+        console.log('BOSS原始刷新时间:', reviveTimeSeconds, '秒');
+
+        // 在原有刷新时间基础上增加30秒缓冲时间
+        var totalReviveTime = reviveTimeSeconds + startTimeBuffer;
+        console.log('增加缓冲后的总时间:', totalReviveTime, '秒');
+
+        // 减去提前提醒时间避免错过（仅在生产环境）
+        if (!CONFIG.isLocalEnv()) {
+            totalReviveTime -= CONFIG.timing.earlyReminderOffset;
+            console.log('生产环境：减去提前提醒时间后:', totalReviveTime, '秒');
+        } else {
+            console.log('测试环境：不减去提前提醒时间');
+        }
+
+        // 从调整后的开始时间计算复活时间
+        var add_res_time = DateTools.dateAddSecendsNumTime(adjustedStartTime, totalReviveTime);
+        var time_htm = `<span>${add_res_time}</span>`;
+        var htm = `<div>${str} | ${adjustedStartTime}  -  <b style="color: green">${time_htm}</b></div>`;
+
+        console.log('最终复活时间:', add_res_time);
+
+        // 先将相同地图、等级、品质的未过期记录设置为已过期
+        expireDuplicateBossRecords(map, lv, quality);
+
+        // 创建记录对象并保存到存储
+        var recordData = {
+            id: Date.now().toString(),
+            map: map,
+            level: lv,
+            quality: quality,
+            qualityValue: quality_val,
+            deathTime: adjustedStartTime, // 使用调整后的开始时间作为死亡时间
+            reviveTime: add_res_time,
+            html: htm,
+            createTime: Date.now(),
+            status: 'waiting',
+            originalTime: currentTime, // 保存原始时间用于显示
+            bufferTime: startTimeBuffer // 保存缓冲时间
+        };
+
+        // 保存到localStorage
+        const saveResult = StorageManager.saveBossRecord(recordData);
+
+        if (saveResult) {
+            // 重新渲染表格
+            const bossRecords = StorageManager.getBossRecords();
+            const tableHtml = TableRenderer.renderBossTable(bossRecords);
+            $('#record').html(tableHtml);
+
+            // 添加表格行点击事件处理
+            addTableClickHandlers();
+
+            // 显示成功提示，包含缓冲时间信息
+            MessageManager.success(`添加成功（已提前${startTimeBuffer}秒开始计时）`);
+        } else {
+            // 显示错误提示
+            MessageManager.error('添加失败，请重试');
+        }
+    }""   
+ // 优化版重新计时功能，支持30秒缓冲
+    function restartTimer(recordId) {
+        try {
+            const records = StorageManager.getBossRecords();
+
+            const updatedRecords = records.map(record => {
+                if (record.id === recordId) {
+                    // 使用原来的复活时间作为新的当前时间（BOSS在复活时间点被击杀）
+                    const currentTime = record.reviveTime;
+                    
+                    // 计算提前30秒的开始时间
+                    const startTimeBuffer = CONFIG.timing.startTimeBuffer; // 30秒缓冲
+                    const adjustedStartTime = DateTools.dateAddSecendsNumTime(currentTime, -startTimeBuffer);
+
+                    // 使用配置文件获取BOSS复活时间
+                    const reviveTimeSeconds = CONFIG.getBossReviveTime(record.qualityValue);
+                    
+                    // 在原有刷新时间基础上增加30秒缓冲时间
+                    let totalReviveTime = reviveTimeSeconds + startTimeBuffer;
+
+                    // 减去提前提醒时间避免错过（仅在生产环境）
+                    if (!CONFIG.isLocalEnv()) {
+                        totalReviveTime -= CONFIG.timing.earlyReminderOffset;
+                    }
+
+                    // 从调整后的开始时间计算新的复活时间
+                    const newReviveTime = DateTools.dateAddSecendsNumTime(adjustedStartTime, totalReviveTime);
+
+                    console.log(`重新计时：${record.map}-${record.level}-${record.quality}`);
+                    console.log(`原复活时间：${record.reviveTime} → 新当前时间：${currentTime}`);
+                    console.log(`调整后开始时间：${adjustedStartTime} → 新复活时间：${newReviveTime}`);
+
+                    return {
+                        ...record,
+                        deathTime: adjustedStartTime,
+                        reviveTime: newReviveTime,
+                        status: 'waiting',
+                        createTime: Date.now(), // 更新创建时间，避免5秒防重复限制
+                        originalTime: currentTime,
+                        bufferTime: startTimeBuffer
+                    };
+                }
+                return record;
+            });
+
+            // 保存更新后的记录
+            localStorage.setItem(StorageManager.STORAGE_KEY, JSON.stringify(updatedRecords));
+
+            // 重新渲染表格
+            const tableHtml = TableRenderer.renderBossTable(updatedRecords);
+            $('#record').html(tableHtml);
+
+            // 添加表格行点击事件处理
+            addTableClickHandlers();
+
+            // 显示成功提示
+            const record = updatedRecords.find(r => r.id === recordId);
+            if (record) {
+                MessageManager.success(`重新计时成功：${record.map}-${record.level}-${record.quality}（已提前${CONFIG.timing.startTimeBuffer}秒）`);
+            }
+
+        } catch (error) {
+            console.error('重新计时失败:', error);
+            MessageManager.error('重新计时失败，请重试');
+        }
+    } 
+   // 优化版编辑记录功能，支持30秒缓冲
+    function editRecord(recordId) {
+        try {
+            const records = StorageManager.getBossRecords();
+            const record = records.find(r => r.id === recordId);
+
+            if (!record) {
+                MessageManager.error('记录不存在');
+                return;
+            }
+
+            // 显示原始时间进行编辑（如果有的话）
+            const displayTime = record.originalTime || record.deathTime;
+            const newOriginalTime = prompt(`编辑BOSS死亡时间\n当前：${displayTime}`, displayTime);
+
+            if (newOriginalTime && newOriginalTime !== displayTime) {
+                // 验证时间格式
+                const testDate = new Date(newOriginalTime);
+                if (isNaN(testDate.getTime())) {
+                    MessageManager.error('时间格式不正确，请使用正确的时间格式');
+                    return;
+                }
+
+                // 计算提前30秒的开始时间
+                const startTimeBuffer = CONFIG.timing.startTimeBuffer; // 30秒缓冲
+                const adjustedStartTime = DateTools.dateAddSecendsNumTime(newOriginalTime, -startTimeBuffer);
+
+                // 重新计算复活时间
+                const reviveTimeSeconds = CONFIG.getBossReviveTime(record.qualityValue);
+                let totalReviveTime = reviveTimeSeconds + startTimeBuffer;
+                
+                if (!CONFIG.isLocalEnv()) {
+                    totalReviveTime -= CONFIG.timing.earlyReminderOffset;
+                }
+
+                const newReviveTime = DateTools.dateAddSecendsNumTime(adjustedStartTime, totalReviveTime);
+
+                // 更新记录
+                const updatedRecords = records.map(r => {
+                    if (r.id === recordId) {
+                        return {
+                            ...r,
+                            deathTime: adjustedStartTime,
+                            reviveTime: newReviveTime,
+                            originalTime: newOriginalTime,
+                            bufferTime: startTimeBuffer
+                        };
+                    }
+                    return r;
+                });
+
+                // 保存更新后的记录
+                localStorage.setItem(StorageManager.STORAGE_KEY, JSON.stringify(updatedRecords));
+
+                // 重新渲染表格
+                const tableHtml = TableRenderer.renderBossTable(updatedRecords);
+                $('#record').html(tableHtml);
+
+                // 添加表格行点击事件处理
+                addTableClickHandlers();
+
+                console.log(`编辑成功：${record.map}-${record.level}-${record.quality}`);
+                MessageManager.success(`编辑成功：${record.map}-${record.level}-${record.quality}（已提前${startTimeBuffer}秒）`);
+            }
+
+        } catch (error) {
+            console.error('编辑记录失败:', error);
+            MessageManager.error('编辑失败，请重试');
+        }
+    }
