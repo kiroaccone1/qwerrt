@@ -50,5 +50,12 @@ const CONFIG = {
         { value: 30, label: '良品' },
         { value: 40, label: '上品' },
         { value: 60, label: '精品' }
-    ]
+    ],
+
+    // 音效配置
+    audio: {
+        enabled: true, // 默认启用音效
+        volume: 0.7, // 音量 (0.0 - 1.0)
+        storageKey: 'moyu_boss_audio_settings' // 音效设置存储键
+    }
 };
