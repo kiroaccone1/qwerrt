@@ -1941,7 +1941,11 @@
             try {
                 const records = this.getBossRecords();
                 records.unshift(record);
-                localStorage.setItem(this.STORAGE_KEY, JSON.stringify(records));
+
+                // 清理旧记录，只保留最近100条或最近2天的
+                const cleanedRecords = this.cleanOldRecords(records);
+
+                localStorage.setItem(this.STORAGE_KEY, JSON.stringify(cleanedRecords));
                 return true;
             } catch (error) {
                 console.error('保存BOSS记录失败:', error);
@@ -1965,7 +1969,11 @@
             try {
                 const records = this.getFlushedRecords();
                 records.unshift(record);
-                localStorage.setItem(this.FLUSHED_KEY, JSON.stringify(records));
+
+                // 清理旧的已刷新记录
+                const cleanedRecords = this.cleanOldFlushedRecords(records);
+
+                localStorage.setItem(this.FLUSHED_KEY, JSON.stringify(cleanedRecords));
                 return true;
             } catch (error) {
                 console.error('保存已刷新记录失败:', error);
@@ -2005,6 +2013,70 @@
                 return true;
             } catch (error) {
                 return false;
+            }
+        },
+
+        // 清理旧记录，只保留最近100条或最近2天的记录
+        cleanOldRecords(records) {
+            try {
+                if (!records || records.length === 0) {
+                    return records;
+                }
+
+                const now = new Date();
+                const twoDaysAgo = new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000); // 2天前
+
+                // 按时间过滤：保留最近2天的记录
+                const recentRecords = records.filter(record => {
+                    if (!record.createTime) return true; // 如果没有创建时间，保留记录
+                    const recordTime = new Date(record.createTime);
+                    return recordTime >= twoDaysAgo;
+                });
+
+                // 按数量限制：最多保留100条记录
+                const limitedRecords = recentRecords.slice(0, 100);
+
+                // 如果清理了记录，输出日志
+                if (records.length > limitedRecords.length) {
+                    console.log(`清理旧记录: 原有${records.length}条，保留${limitedRecords.length}条`);
+                }
+
+                return limitedRecords;
+            } catch (error) {
+                console.error('清理旧记录失败:', error);
+                return records; // 出错时返回原记录
+            }
+        },
+
+        // 清理已刷新记录的旧数据
+        cleanOldFlushedRecords(records) {
+            try {
+                if (!records || records.length === 0) {
+                    return records;
+                }
+
+                const now = new Date();
+                const twoDaysAgo = new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000); // 2天前
+
+                // 按时间过滤：保留最近2天的记录
+                const recentRecords = records.filter(record => {
+                    if (!record.createTime) return true; // 如果没有创建时间，保留记录
+                    const recordTime = new Date(record.createTime);
+                    return recordTime >= twoDaysAgo;
+                });
+
+                // 按数量限制：最多保留50条已刷新记录
+                const limitedRecords = recentRecords.slice(0, 50);
+
+                // 如果清理了记录，输出日志
+                if (records.length > limitedRecords.length) {
+                    console.log(`清理旧的已刷新记录: 原有${records.length}条，保留${limitedRecords.length}条`);
+                }
+
+                return limitedRecords;
+            } catch (error) {
+                console.error('清理旧的已刷新记录失败:', error);
+                return records; // 出错时返回原记录
             }
         }
     };
@@ -2601,12 +2673,19 @@
                 console.log('数据迁移完成');
             }
 
-            console.log('处理后的记录:', migratedRecords);
+            // 清理旧记录（无论是否迁移都执行一次清理）
+            const cleanedRecords = StorageManager.cleanOldRecords(migratedRecords);
+            if (cleanedRecords.length !== migratedRecords.length) {
+                localStorage.setItem(StorageManager.STORAGE_KEY, JSON.stringify(cleanedRecords));
+                console.log('初始化时清理了旧记录');
+            }
+
+            console.log('处理后的记录:', cleanedRecords);
 
             // 在LOCAL环境下，调整现有记录的复活时间用于测试
             if (CONFIG.isLocalEnv()) {
                 let hasAdjustments = false;
-                migratedRecords.forEach(record => {
+                cleanedRecords.forEach(record => {
                     if (record.status === 'waiting') {
                         // 重新计算复活时间（基于死亡时间 + boss_flush_time秒）
                         const newReviveTime = DateTools.dateAddSecendsNumTime(record.deathTime, CONFIG.boss_flush_time);
@@ -2620,13 +2699,13 @@
 
                 // 如果有调整，保存调整后的记录
                 if (hasAdjustments) {
-                    localStorage.setItem(StorageManager.STORAGE_KEY, JSON.stringify(migratedRecords));
+                    localStorage.setItem(StorageManager.STORAGE_KEY, JSON.stringify(cleanedRecords));
                     console.log('测试模式：已调整现有记录的复活时间');
                 }
             }
 
             // 使用表格渲染
-            const tableHtml = TableRenderer.renderBossTable(migratedRecords);
+            const tableHtml = TableRenderer.renderBossTable(cleanedRecords);
             console.log('生成的表格HTML:', tableHtml);
 
             $('#record').html(tableHtml);
@@ -2645,15 +2724,18 @@
                     record.message !== 'null';
             });
 
-            // 如果过滤后的记录数量不同，说明有无效数据，需要清理
-            if (validFlushedRecords.length !== flushedRecords.length) {
-                localStorage.setItem(StorageManager.FLUSHED_KEY, JSON.stringify(validFlushedRecords));
-                console.log('清理无效的已刷新记录');
+            // 清理旧的已刷新记录
+            const cleanedFlushedRecords = StorageManager.cleanOldFlushedRecords(validFlushedRecords);
+
+            // 如果记录有变化，保存清理后的记录
+            if (cleanedFlushedRecords.length !== flushedRecords.length || validFlushedRecords.length !== flushedRecords.length) {
+                localStorage.setItem(StorageManager.FLUSHED_KEY, JSON.stringify(cleanedFlushedRecords));
+                console.log('清理无效和旧的已刷新记录');
             }
 
-            if (validFlushedRecords.length > 0) {
+            if (cleanedFlushedRecords.length > 0) {
                 let flushedHtml = '';
-                validFlushedRecords.forEach(function (record) {
+                cleanedFlushedRecords.forEach(function (record) {
                     flushedHtml += `<div>${record.message}</div>`;
                 });
                 $('#already_flush_record').html(flushedHtml);
@@ -3301,9 +3383,10 @@
             console.log('1. ✓ 时间格式化功能已实现');
             console.log('2. ✓ 表格视图时间显示已更新');
             console.log('3. ✓ 卡片视图时间显示已更新');
-            console.log('4. ✓ 移动端卡片布局已优化（保留时间信息但显示更小）');
+            console.log('4. ✓ 移动端卡片布局已优化（时间信息同行显示）');
             console.log('5. ✓ 实时倒计时更新机制已更新');
             console.log('6. ✓ 测试和验证功能已完成');
+            console.log('7. ✓ 记录清理功能已实现（最多保留100条或2天内的记录）');
         }, 1000);
     });
 </script>
