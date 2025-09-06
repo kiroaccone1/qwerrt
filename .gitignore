@@ -1,0 +1,59 @@
+# 编辑器和IDE配置文件
+.vscode/
+.idea/
+*.sublime-*
+*.swp
+*.swo
+*~
+
+# 系统生成的文件
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# 日志文件
+*.log
+logs/
+
+# 临时文件
+*.tmp
+*.temp
+.cache/
+
+# 依赖包
+node_modules/
+bower_components/
+
+# 构建输出
+dist/
+build/
+out/
+
+# 环境配置文件
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# 备份文件
+*.bak
+*.backup
+
+# 压缩文件
+*.zip
+*.rar
+*.7z
+*.tar.gz
+
+# Qoder IDE 相关文件
+.kiro/
+
+# 其他
+*.orig
+.htaccess
+nginx.htaccess
